@@ -9,12 +9,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChatFAB } from '../../components/ui/ChatFAB';
 import { useAuth } from '../../contexts/AuthContext';
 import { api } from '../../services/api';
+import { useTranslation } from 'react-i18next';
 
 type Business = { id: number; nom: string; activiter: string; investisseur?: number };
 type Emploi = { id: number; titre: string; description: string; status: string };
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
+  const { t } = useTranslation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [emplois, setEmplois] = useState<Emploi[]>([]);
@@ -34,12 +36,12 @@ export default function Dashboard() {
   }, []);
 
   const navItems = [
-    { label: 'Tableau de bord', icon: 'home-outline', route: '/(tabs)' },
-    { label: 'Sociétés', icon: 'business-outline', route: '/business' },
-    { label: "Offres d'emploi", icon: 'briefcase-outline', route: '/emploi' },
-    { label: 'Mes Messages', icon: 'chatbubbles-outline', route: '/messages' },
-    { label: 'Mon Profil', icon: 'person-outline', route: '/profile' },
-    { label: 'Chat IA', icon: 'chatbubble-ellipses-outline', route: '/chat' },
+    { label: t('nav.dashboard'), icon: 'home-outline', route: '/(tabs)' },
+    { label: t('nav.businesses'), icon: 'business-outline', route: '/business' },
+    { label: t('nav.jobs'), icon: 'briefcase-outline', route: '/emploi' },
+    { label: t('nav.messages'), icon: 'chatbubbles-outline', route: '/messages' },
+    { label: t('nav.profile'), icon: 'person-outline', route: '/profile' },
+    { label: t('nav.chat'), icon: 'chatbubble-ellipses-outline', route: '/chat' },
   ];
 
   return (
@@ -82,7 +84,7 @@ export default function Dashboard() {
             {}
             <TouchableOpacity style={[styles.navItem, { marginTop: 'auto' }]} onPress={logout}>
               <Ionicons name="log-out-outline" size={22} color="#E05A29" />
-              <Text style={[styles.navLabel, { color: '#E05A29' }]}>Déconnexion</Text>
+              <Text style={[styles.navLabel, { color: '#E05A29' }]}>{t('nav.logout')}</Text>
             </TouchableOpacity>
           </SafeAreaView>
         </View>
@@ -93,7 +95,7 @@ export default function Dashboard() {
         <TouchableOpacity onPress={() => setSidebarOpen(true)} style={styles.iconBtn}>
           <Ionicons name="menu" size={28} color="#132436" />
         </TouchableOpacity>
-        <Text style={styles.greeting}>Bonjour, {user?.prenom || user?.nom} </Text>
+        <Text style={styles.greeting}>{t('dashboard.greeting', { name: user?.prenom || user?.nom })}</Text>
         <TouchableOpacity onPress={() => router.push('/profile' as any)} style={styles.iconBtn}>
           <Ionicons name="person-circle" size={32} color="#132436" />
         </TouchableOpacity>
@@ -102,10 +104,10 @@ export default function Dashboard() {
       <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
         {}
         <View style={styles.aiSearch}>
-          <Text style={styles.sectionTitle}>Demande à Arenai...</Text>
+          <Text style={styles.sectionTitle}>{t('dashboard.ask_ai')}</Text>
           <View style={styles.searchContainer}>
             <TextInput
-              placeholder="Idée de business, emploi proche..."
+              placeholder={t('dashboard.search_placeholder')}
               style={styles.searchInput}
               placeholderTextColor="rgba(19,36,54,0.4)"
             />
@@ -117,16 +119,16 @@ export default function Dashboard() {
 
         {}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Sociétés</Text>
+          <Text style={styles.sectionTitle}>{t('dashboard.businesses')}</Text>
           <TouchableOpacity onPress={() => router.push('/business' as any)}>
-            <Text style={styles.seeAll}>Voir tout</Text>
+            <Text style={styles.seeAll}>{t('dashboard.see_all')}</Text>
           </TouchableOpacity>
         </View>
 
         {loadingBiz ? (
           <ActivityIndicator color="#E05A29" style={{ marginBottom: 20 }} />
         ) : businesses.length === 0 ? (
-          <Text style={styles.emptyHint}>Aucune société disponible.</Text>
+          <Text style={styles.emptyHint}>{t('dashboard.no_biz')}</Text>
         ) : (
           businesses.map((b) => (
             <View key={b.id} style={styles.card}>
@@ -146,16 +148,16 @@ export default function Dashboard() {
 
         {/* Emploi Summary */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Offres d'Emploi</Text>
+          <Text style={styles.sectionTitle}>{t('dashboard.jobs')}</Text>
           <TouchableOpacity onPress={() => router.push('/emploi' as any)}>
-            <Text style={styles.seeAll}>Voir tout</Text>
+            <Text style={styles.seeAll}>{t('dashboard.see_all')}</Text>
           </TouchableOpacity>
         </View>
 
         {loadingEmp ? (
           <ActivityIndicator color="#E05A29" style={{ marginBottom: 20 }} />
         ) : emplois.length === 0 ? (
-          <Text style={styles.emptyHint}>Aucune offre disponible.</Text>
+          <Text style={styles.emptyHint}>{t('dashboard.no_jobs')}</Text>
         ) : (
           emplois.map((e) => (
             <View key={e.id} style={[styles.card, styles.emploiCard]}>

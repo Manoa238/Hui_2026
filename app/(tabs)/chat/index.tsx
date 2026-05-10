@@ -4,12 +4,14 @@ import { GiftedChat, Bubble, InputToolbar, Send, Day } from 'react-native-gifted
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { fetchAIResponse } from '../../../services/aiService';
+import { useTranslation } from 'react-i18next';
 
 export default function ChatScreen() {
+  const { t } = useTranslation();
   const [messages, setMessages] = useState<any[]>([
     {
       _id: '1',
-      text: 'Bonjour ! Je suis Arenai IA. Comment puis-je vous aider aujourd\'hui ?',
+      text: t('chat_screen.welcome'),
       createdAt: new Date(),
       user: { _id: 2, name: 'Arenai IA' },
     },
@@ -101,7 +103,7 @@ export default function ChatScreen() {
         </TouchableOpacity>
         <View style={styles.headerTitleContainer}>
            <Ionicons name="sparkles" size={20} color="#9C90FC" style={{ marginRight: 8 }} />
-           <Text style={styles.headerTitle}>Arenai IA</Text>
+           <Text style={styles.headerTitle}>{t('chat_screen.title')}</Text>
         </View>
         <View style={{ width: 28 }} />
       </View>
@@ -116,7 +118,7 @@ export default function ChatScreen() {
           onSend={messages => onSend(messages)}
           user={{ _id: 1 }}
           // @ts-ignore
-          placeholder="Demander à Arenai..."
+          placeholder={t('chat_screen.placeholder')}
           textInputStyle={{ color: '#000000', fontSize: 16, lineHeight: 20, paddingTop: 10, paddingBottom: 10 }}
           textInputProps={{
             style: { color: '#000000', height: 'auto', minHeight: 40 },

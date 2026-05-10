@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { api } from '../../../services/api';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 type Emploi = {
   id: number;
@@ -17,21 +18,27 @@ type Emploi = {
   sender: { nom: string; prenom: string };
 };
 
-const statusColor = (status: string) => {
-  switch (status?.toLowerCase()) {
-    case 'ouvert': return { bg: '#E8F5E9', text: '#388E3C' };
-    case 'fermé': return { bg: '#FFEBEE', text: '#C62828' };
-    default: return { bg: '#F3E5F5', text: '#7B1FA2' };
-  }
-};
-
 export default function EmploiScreen() {
   const { user } = useAuth();
+  const { t, i18n } = useTranslation();
   const [emplois, setEmplois] = useState<Emploi[]>([]);
   const [appliedIds, setAppliedIds] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const statusColor = (status: string) => {
+    switch (status?.toLowerCase()) {
+      case 'ouvert':
+      case 'misokatra': 
+        return { bg: '#E8F5E9', text: '#388E3C', label: t('jobs.status.open') };
+      case 'fermé':
+      case 'mikatona': 
+        return { bg: '#FFEBEE', text: '#C62828', label: t('jobs.status.closed') };
+      default: 
+        return { bg: '#F3E5F5', text: '#7B1FA2', label: status };
+    }
+  };
 
   const fetchEmplois = async () => {
     try {
@@ -46,7 +53,7 @@ export default function EmploiScreen() {
       setAppliedIds(ids);
     } catch (e: any) {
       console.error('--- Error fetching jobs/candidatures:', e);
-      setError("Impossible de charger les offres d'emploi.");
+      setError(t('jobs.error_load'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -60,7 +67,8 @@ export default function EmploiScreen() {
   const renderItem = ({ item }: { item: Emploi }) => {
     const color = statusColor(item.status);
     const hasApplied = appliedIds.includes(item.id);
-    const date = new Date(item.datePublication).toLocaleDateString('fr-FR', {
+    const locale = i18n.language === 'mg' ? 'mg-MG' : 'fr-FR';
+    const date = new Date(item.datePublication).toLocaleDateString(locale, {
       day: 'numeric', month: 'short', year: 'numeric'
     });
     return (
@@ -69,12 +77,12 @@ export default function EmploiScreen() {
           <View style={styles.cardHeader}>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <View style={[styles.statusBadge, { backgroundColor: color.bg }]}>
-                <Text style={[styles.statusText, { color: color.text }]}>{item.status}</Text>
+                <Text style={[styles.statusText, { color: color.text }]}>{color.label}</Text>
               </View>
               {hasApplied && (
                 <View style={styles.appliedBadge}>
                   <Ionicons name="checkmark-circle" size={14} color="#FFF" />
-                  <Text style={styles.appliedText}>Postulé</Text>
+                  <Text style={styles.appliedText}>{t('jobs.applied')}</Text>
                 </View>
               )}
             </View>
@@ -97,7 +105,7 @@ export default function EmploiScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <Ionicons name="chevron-back" size={28} color="#132436" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Offres d'Emploi</Text>
+        <Text style={styles.headerTitle}>{t('jobs.title')}</Text>
         {user?.role === 'RECRUITER' ? (
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <TouchableOpacity onPress={() => router.push('/emploi/manage' as any)} style={styles.addBtn}>
@@ -121,7 +129,7 @@ export default function EmploiScreen() {
           <Ionicons name="cloud-offline-outline" size={50} color="#132436" style={{ opacity: 0.3 }} />
           <Text style={styles.errorText}>{error}</Text>
           <TouchableOpacity onPress={fetchEmplois} style={styles.retryBtn}>
-            <Text style={styles.retryText}>Réessayer</Text>
+            <Text style={styles.retryText}>{t('jobs.retry')}</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -134,7 +142,7 @@ export default function EmploiScreen() {
           ListEmptyComponent={
             <View style={styles.center}>
               <Ionicons name="briefcase-outline" size={50} color="#132436" style={{ opacity: 0.2 }} />
-              <Text style={styles.emptyText}>Aucune offre trouvée</Text>
+              <Text style={styles.emptyText}>{t('jobs.empty')}</Text>
             </View>
           }
         />

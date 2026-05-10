@@ -5,8 +5,10 @@ import { InputField } from '../../components/ui/InputField';
 import { MagicButton } from '../../components/ui/MagicButton';
 import { useAuth } from '../../contexts/AuthContext';
 import { api } from '../../services/api';
+import { useTranslation } from 'react-i18next';
 
 export default function LoginScreen() {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -15,7 +17,7 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     if (!email || !password) {
-      setError('Veuillez remplir tous les champs');
+      setError(t('login.error_empty'));
       return;
     }
     
@@ -29,7 +31,7 @@ export default function LoginScreen() {
       }
     } catch (err: any) {
       console.error(err);
-      setError(err.response?.data?.message || 'Erreur lors de la connexion');
+      setError(err.response?.data?.message || t('login.error_login'));
     } finally {
       setLoading(false);
     }
@@ -42,19 +44,19 @@ export default function LoginScreen() {
     >
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={styles.inner}>
-          <Text style={styles.title}>Connexion</Text>
-          <Text style={styles.subtitle}>Ravi de vous revoir sur Arenai</Text>
+          <Text style={styles.title}>{t('login.title')}</Text>
+          <Text style={styles.subtitle}>{t('login.subtitle')}</Text>
           
           <InputField 
-            label="Adresse Email" 
-            placeholder="exemple@mail.com" 
+            label={t('login.email_label')} 
+            placeholder={t('login.email_placeholder')} 
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
           />
           <InputField 
-            label="Mot de passe" 
-            placeholder="••••••••" 
+            label={t('login.password_label')} 
+            placeholder={t('login.password_placeholder')} 
             secureTextEntry 
             value={password}
             onChangeText={setPassword}
@@ -65,11 +67,11 @@ export default function LoginScreen() {
           {loading ? (
             <ActivityIndicator size="large" color="#E05A29" style={{ marginTop: 20 }} />
           ) : (
-            <MagicButton title="Se connecter" onPress={handleLogin} />
+            <MagicButton title={t('login.button')} onPress={handleLogin} />
           )}
           
           <TouchableOpacity onPress={() => router.push('/(auth)/register')} style={styles.linkContainer}>
-            <Text style={styles.linkText}>Pas encore de compte ? S'inscrire</Text>
+            <Text style={styles.linkText}>{t('login.no_account')}</Text>
           </TouchableOpacity>
         </View>
       </TouchableWithoutFeedback>

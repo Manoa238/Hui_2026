@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { AuthProvider } from '../contexts/AuthContext';
+import '../services/i18n';
 
 export default function RootLayout() {
   return (

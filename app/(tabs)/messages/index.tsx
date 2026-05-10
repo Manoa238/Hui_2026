@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { api } from '../../../services/api';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 type Conversation = {
   id: number;
@@ -19,6 +20,7 @@ type Conversation = {
 
 export default function MessagesScreen() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -82,7 +84,7 @@ export default function MessagesScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <Ionicons name="chevron-back" size={28} color="#132436" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Messages</Text>
+        <Text style={styles.headerTitle}>{t('messages.title')}</Text>
         <TouchableOpacity style={styles.newBtn} onPress={() => router.push('/messages/new' as any)}>
           <Ionicons name="create-outline" size={24} color="#132436" />
         </TouchableOpacity>
@@ -102,7 +104,7 @@ export default function MessagesScreen() {
           ListEmptyComponent={
             <View style={styles.center}>
               <Ionicons name="chatbubbles-outline" size={50} color="#132436" style={{ opacity: 0.2 }} />
-              <Text style={styles.emptyText}>Aucune conversation</Text>
+              <Text style={styles.emptyText}>{t('messages.empty')}</Text>
             </View>
           }
         />

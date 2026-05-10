@@ -1,0 +1,117 @@
+{
+  "landing": {
+    "title": "Hui_2026",
+    "tagline": "Ny AI miasa ho an'ny orinasanao.",
+    "login": "Hiditra",
+    "new_here": "Vaovao ? ",
+    "create_account": "Hamorona kaonty"
+  },
+  "login": {
+    "title": "Fidirana",
+    "subtitle": "Faly mahita anao indray ato amin'ny Arenai",
+    "email_label": "Adiresy Email",
+    "email_placeholder": "ohatra@mail.com",
+    "password_label": "Teny miafina",
+    "password_placeholder": "••••••••",
+    "button": "Hiditra",
+    "no_account": "Mbola tsy manana kaonty ? Hisoratra anarana",
+    "error_empty": "Fenoy ny banga rehetra azafady",
+    "error_login": "Nisy hadisoana teo am-pidirana"
+  },
+  "register": {
+    "title": "Fisoratana anarana",
+    "subtitle": "Midira ho mpikambana ao amin'ny Arenai",
+    "last_name_label": "Anarana",
+    "last_name_placeholder": "Ny anaranao",
+    "first_name_label": "Fanampin'anarana",
+    "first_name_placeholder": "Ny fanampin'anaranao",
+    "email_label": "Adiresy Email",
+    "email_placeholder": "ohatra@mail.com",
+    "phone_label": "Telefaonina",
+    "phone_placeholder": "Ny laharanao (azo tsidihina)",
+    "password_label": "Teny miafina",
+    "password_placeholder": "••••••••",
+    "confirm_password_label": "Hamarino ny teny miafina",
+    "confirm_password_placeholder": "••••••••",
+    "button": "Hisoratra anarana",
+    "have_account": "Efa manana kaonty ? Hiditra",
+    "roles": {
+      "investor": "Mpampiasa vola",
+      "business": "Orinasa",
+      "jobseeker": "Mitady asa"
+    },
+    "error_empty": "Fenoy ny banga rehetra azafady",
+    "error_password_match": "Tsy mitovy ny teny miafina",
+    "error_register": "Nisy hadisoana teo am-pisoratana anarana"
+  },
+  "common": {
+    "loading": "Eo am-pikirakirana..."
+  },
+  "dashboard": {
+    "greeting": "Manao ahoana, {{name}}",
+    "ask_ai": "Anontanio an'i Arenai...",
+    "search_placeholder": "Hevitra business, asa akaiky...",
+    "businesses": "Orinasa",
+    "jobs": "Tolotra asa",
+    "see_all": "Hijery ny rehetra",
+    "no_biz": "Tsy misy orinasa misy.",
+    "no_jobs": "Tsy misy tolotra asa misy."
+  },
+  "nav": {
+    "dashboard": "Tabilao",
+    "businesses": "Orinasa",
+    "jobs": "Tolotra asa",
+    "messages": "Hafatra",
+    "profile": "Piraofily",
+    "chat": "Tafasiry AI",
+    "logout": "Hivoaka"
+  },
+  "profile": {
+    "title": "Piraofily",
+    "not_set": "Tsy mbola feno",
+    "recruiter_mgmt": "Fitantanana mpampiasa",
+    "manage_jobs": "Hitantana ny tolotra asa",
+    "post_job": "Hamoaka tolotra vaovao",
+    "contact_info": "Fifandraisana",
+    "settings": "Fikirakirana",
+    "change_password": "Hanakalo teny miafina",
+    "notifications": "Fampandrenesana",
+    "logout": "Hivoaka",
+    "language": "Fiteny",
+    "french": "Frantsay",
+    "malagasy": "Malagasy"
+  },
+  "business": {
+    "title": "Orinasa",
+    "error_load": "Tsy afaka naka ny lisitry ny orinasa.",
+    "retry": "Haverina indray",
+    "empty": "Tsy misy orinasa hita",
+    "tag": "Orinasa"
+  },
+  "jobs": {
+    "title": "Tolotra asa",
+    "error_load": "Tsy afaka naka ny tolotra asa.",
+    "retry": "Haverina indray",
+    "empty": "Tsy misy tolotra asa hita",
+    "applied": "Efa nandefa",
+    "status": {
+      "open": "Misokatra",
+      "closed": "Mikatona"
+    }
+  },
+  "chat_screen": {
+    "title": "Arenai IA",
+    "welcome": "Manao ahoana ! Izaho no Arenai IA. Inona no azoko ampiana anao anio ?",
+    "placeholder": "Anontanio an'i Arenai..."
+  },
+  "messages": {
+    "title": "Hafatra",
+    "empty": "Tsy misy resaka",
+    "new_title": "Hafatra Vaovao",
+    "search_placeholder": "Hitady olona na orinasa...",
+    "empty_users": "Tsy misy mpampiasa hita",
+    "online": "Afaka miresaka",
+    "input_placeholder": "Manorata hafatra...",
+    "loading": "Miandry kely..."
+  }
+}

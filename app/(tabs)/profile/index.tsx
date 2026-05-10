@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useAuth } from '../../../contexts/AuthContext';
 import { api } from '../../../services/api';
+import { useTranslation } from 'react-i18next';
 
 type UserProfile = {
   id: number;
@@ -21,6 +22,7 @@ type UserProfile = {
 
 export default function ProfileScreen() {
   const { user, logout } = useAuth();
+  const { t, i18n } = useTranslation();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -62,7 +64,7 @@ export default function ProfileScreen() {
       </View>
       <View style={styles.infoText}>
         <Text style={styles.label}>{label}</Text>
-        <Text style={styles.value}>{value || 'Non renseigné'}</Text>
+        <Text style={styles.value}>{value || t('profile.not_set')}</Text>
       </View>
     </View>
   );
@@ -74,7 +76,7 @@ export default function ProfileScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <Ionicons name="chevron-back" size={28} color="#132436" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Mon Profil</Text>
+        <Text style={styles.headerTitle}>{t('profile.title')}</Text>
         <View style={{ width: 28 }} />
       </View>
 
@@ -103,14 +105,14 @@ export default function ProfileScreen() {
         {}
         {user?.role === 'RECRUITER' && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Gestion Recruteur</Text>
+            <Text style={styles.sectionTitle}>{t('profile.recruiter_mgmt')}</Text>
             <View style={styles.card}>
               <TouchableOpacity 
                 style={styles.menuItem}
                 onPress={() => router.push('/emploi/manage' as any)}
               >
                 <Ionicons name="briefcase-outline" size={20} color="#E05A29" />
-                <Text style={styles.menuLabel}>Gérer mes offres d'emploi</Text>
+                <Text style={styles.menuLabel}>{t('profile.manage_jobs')}</Text>
                 <Ionicons name="chevron-forward" size={18} color="#132436" style={{ opacity: 0.3 }} />
               </TouchableOpacity>
               <View style={styles.divider} />
@@ -119,7 +121,7 @@ export default function ProfileScreen() {
                 onPress={() => router.push('/emploi/create' as any)}
               >
                 <Ionicons name="add-circle-outline" size={20} color="#E05A29" />
-                <Text style={styles.menuLabel}>Publier une nouvelle offre</Text>
+                <Text style={styles.menuLabel}>{t('profile.post_job')}</Text>
                 <Ionicons name="chevron-forward" size={18} color="#132436" style={{ opacity: 0.3 }} />
               </TouchableOpacity>
             </View>
@@ -127,7 +129,7 @@ export default function ProfileScreen() {
         )}
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Coordonnées</Text>
+          <Text style={styles.sectionTitle}>{t('profile.contact_info')}</Text>
           <View style={styles.card}>
             <InfoRow icon="mail-outline" label="Email" value={profile?.email || ''} color="#9C90FC" />
             <View style={styles.divider} />
@@ -136,24 +138,43 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Paramètres</Text>
+          <Text style={styles.sectionTitle}>{t('profile.settings')}</Text>
           <View style={styles.card}>
             <TouchableOpacity style={styles.menuItem}>
               <Ionicons name="lock-closed-outline" size={20} color="#132436" style={{ opacity: 0.6 }} />
-              <Text style={styles.menuLabel}>Changer le mot de passe</Text>
+              <Text style={styles.menuLabel}>{t('profile.change_password')}</Text>
               <Ionicons name="chevron-forward" size={18} color="#132436" style={{ opacity: 0.3 }} />
             </TouchableOpacity>
             <View style={styles.divider} />
             <TouchableOpacity style={styles.menuItem}>
               <Ionicons name="notifications-outline" size={20} color="#132436" style={{ opacity: 0.6 }} />
-              <Text style={styles.menuLabel}>Notifications</Text>
+              <Text style={styles.menuLabel}>{t('profile.notifications')}</Text>
               <Ionicons name="chevron-forward" size={18} color="#132436" style={{ opacity: 0.3 }} />
             </TouchableOpacity>
+            <View style={styles.divider} />
+            <View style={styles.menuItem}>
+              <Ionicons name="language-outline" size={20} color="#132436" style={{ opacity: 0.6 }} />
+              <Text style={styles.menuLabel}>{t('profile.language')}</Text>
+              <View style={styles.langSwitch}>
+                <TouchableOpacity 
+                  onPress={() => i18n.changeLanguage('fr')}
+                  style={[styles.langBtn, i18n.language === 'fr' && styles.langBtnActive]}
+                >
+                  <Text style={[styles.langBtnText, i18n.language === 'fr' && styles.langBtnTextActive]}>FR</Text>
+                </TouchableOpacity>
+                <TouchableOpacity 
+                  onPress={() => i18n.changeLanguage('mg')}
+                  style={[styles.langBtn, i18n.language === 'mg' && styles.langBtnActive]}
+                >
+                  <Text style={[styles.langBtnText, i18n.language === 'mg' && styles.langBtnTextActive]}>MG</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
           </View>
         </View>
 
         <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
-          <Text style={styles.logoutText}>Se déconnecter</Text>
+          <Text style={styles.logoutText}>{t('profile.logout')}</Text>
         </TouchableOpacity>
         
         <View style={{ height: 40 }} />
@@ -214,4 +235,9 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: '#E05A2930', marginTop: 10,
   },
   logoutText: { color: '#E05A29', fontWeight: '800', fontSize: 16 },
+  langSwitch: { flexDirection: 'row', backgroundColor: 'rgba(19, 36, 54, 0.05)', borderRadius: 10, padding: 2 },
+  langBtn: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
+  langBtnActive: { backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 2 },
+  langBtnText: { fontSize: 12, fontWeight: '700', color: '#132436', opacity: 0.4 },
+  langBtnTextActive: { color: '#E05A29', opacity: 1 },
 });

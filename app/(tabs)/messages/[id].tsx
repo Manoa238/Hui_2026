@@ -5,13 +5,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../../../contexts/AuthContext';
 import { api } from '../../../services/api';
+import { useTranslation } from 'react-i18next';
 
 export default function DirectChatScreen() {
   const { id } = useLocalSearchParams();
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [messages, setMessages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [partnerName, setPartnerName] = useState('Chargement...');
+  const [partnerName, setPartnerName] = useState(t('messages.loading'));
 
   useEffect(() => {
     const fetchChatData = async () => {
@@ -35,7 +37,7 @@ export default function DirectChatScreen() {
        }
     };
     fetchChatData();
-  }, [id]);
+  }, [id, t]);
 
   const onSend = useCallback(async (newMessages: any[] = []) => {
     const msg = newMessages[0];
@@ -90,7 +92,7 @@ export default function DirectChatScreen() {
         </TouchableOpacity>
         <View style={styles.headerInfo}>
           <Text style={styles.partnerName}>{partnerName}</Text>
-          <Text style={styles.statusText}>En ligne</Text>
+          <Text style={styles.statusText}>{t('messages.online')}</Text>
         </View>
         <View style={{ width: 28 }} />
       </View>
@@ -110,7 +112,7 @@ export default function DirectChatScreen() {
             onSend={msgs => onSend(msgs)}
             user={{ _id: user?.id || 1 }}
             // @ts-ignore
-            placeholder="Écrivez un message..."
+            placeholder={t('messages.input_placeholder')}
             textInputStyle={{ color: '#000000', fontSize: 16, lineHeight: 20, paddingTop: 10, paddingBottom: 10 }}
             textInputProps={{
               style: { color: '#000000', height: 'auto', minHeight: 40 },

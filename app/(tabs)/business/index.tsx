@@ -6,6 +6,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { api } from '../../../services/api';
+import { useTranslation } from 'react-i18next';
 
 type Business = {
   id: number;
@@ -17,6 +18,7 @@ type Business = {
 };
 
 export default function BusinessScreen() {
+  const { t } = useTranslation();
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -28,10 +30,10 @@ export default function BusinessScreen() {
       const res = await api.get('/businesses');
       setBusinesses(res.data);
     } catch (e: any) {
-      setError('Impossible de charger les sociétés.');
+      setError(t('business.error_load'));
     } finally {
       setLoading(false);
-      setRefreshing(false);
+      refreshing && setRefreshing(false);
     }
   };
 
@@ -43,7 +45,7 @@ export default function BusinessScreen() {
     <View style={styles.card}>
       <View style={styles.cardHeader}>
         <View style={styles.tagContainer}>
-          <Text style={styles.tag}>Société</Text>
+          <Text style={styles.tag}>{t('business.tag')}</Text>
         </View>
         {item.investisseur != null && (
           <View style={styles.investBadge}>
@@ -67,7 +69,7 @@ export default function BusinessScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <Ionicons name="chevron-back" size={28} color="#132436" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Sociétés</Text>
+        <Text style={styles.headerTitle}>{t('business.title')}</Text>
         <View style={{ width: 28 }} />
       </View>
 
@@ -80,7 +82,7 @@ export default function BusinessScreen() {
           <Ionicons name="cloud-offline-outline" size={50} color="#132436" style={{ opacity: 0.3 }} />
           <Text style={styles.errorText}>{error}</Text>
           <TouchableOpacity onPress={fetchBusinesses} style={styles.retryBtn}>
-            <Text style={styles.retryText}>Réessayer</Text>
+            <Text style={styles.retryText}>{t('business.retry')}</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -93,7 +95,7 @@ export default function BusinessScreen() {
           ListEmptyComponent={
             <View style={styles.center}>
               <Ionicons name="business-outline" size={50} color="#132436" style={{ opacity: 0.2 }} />
-              <Text style={styles.emptyText}>Aucune société trouvée</Text>
+              <Text style={styles.emptyText}>{t('business.empty')}</Text>
             </View>
           }
         />

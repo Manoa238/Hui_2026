@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { api } from '../../../services/api';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 type User = {
   id: number;
@@ -18,6 +19,7 @@ type User = {
 
 export default function NewMessageScreen() {
   const { user: currentUser } = useAuth();
+  const { t } = useTranslation();
   const [users, setUsers] = useState<User[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
   const [search, setSearch] = useState('');
@@ -78,7 +80,7 @@ export default function NewMessageScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <Ionicons name="close" size={28} color="#132436" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Nouveau Message</Text>
+        <Text style={styles.headerTitle}>{t('messages.new_title')}</Text>
         <View style={{ width: 28 }} />
       </View>
 
@@ -86,7 +88,7 @@ export default function NewMessageScreen() {
         <Ionicons name="search" size={20} color="#132436" style={styles.searchIcon} />
         <TextInput
           style={styles.searchInput}
-          placeholder="Rechercher une personne ou un business..."
+          placeholder={t('messages.search_placeholder')}
           value={search}
           onChangeText={setSearch}
           placeholderTextColor="rgba(19,36,54,0.4)"
@@ -106,7 +108,7 @@ export default function NewMessageScreen() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#E05A29" />}
           ListEmptyComponent={
             <View style={styles.center}>
-              <Text style={styles.emptyText}>Aucun utilisateur trouvé</Text>
+              <Text style={styles.emptyText}>{t('messages.empty_users')}</Text>
             </View>
           }
         />

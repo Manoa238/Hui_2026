@@ -6,6 +6,7 @@ import { InputField } from '../../components/ui/InputField';
 import { MagicButton } from '../../components/ui/MagicButton'; 
 import { api } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 const Colors = {
   background: '#F2ECEC',
@@ -15,6 +16,7 @@ const Colors = {
 };
 
 export default function RegisterScreen() {
+  const { t } = useTranslation();
   const [selectedRole, setSelectedRole] = React.useState<string | null>(null);
   const [nom, setNom] = React.useState('');
   const [prenom, setPrenom] = React.useState('');
@@ -32,7 +34,7 @@ export default function RegisterScreen() {
 
   const handleRegister = async () => {
     if (!selectedRole || !nom || !prenom || !email || !password) {
-      setError('Veuillez remplir tous les champs obligatoires');
+      setError(t('register.error_empty'));
       return;
     }
 
@@ -64,7 +66,7 @@ export default function RegisterScreen() {
       }
     } catch (err: any) {
       console.error(err);
-      setError(err.response?.data?.message || 'Erreur lors de l\'inscription');
+      setError(err.response?.data?.message || t('register.error_register'));
     } finally {
       setLoading(false);
     }
@@ -82,8 +84,8 @@ export default function RegisterScreen() {
           resizeMode="contain"
         />
 
-        <Text style={styles.title}>Créer votre compte</Text>
-        <Text style={styles.subtitle}>Choisissez votre rôle pour commencer</Text>
+        <Text style={styles.title}>{t('register.title')}</Text>
+        <Text style={styles.subtitle}>{t('register.subtitle')}</Text>
 
         <View style={styles.rolesContainer}>
           <TouchableOpacity 
@@ -96,7 +98,7 @@ export default function RegisterScreen() {
               <Ionicons name="star-outline" size={24} color={Colors.navy} style={styles.roleIcon} />
             )}
             <Text style={[styles.roleText, selectedRole === 'investor' && styles.selectedRoleText]}>
-              Investisseur
+              {t('register.roles.investor')}
             </Text>
           </TouchableOpacity>
           
@@ -110,7 +112,7 @@ export default function RegisterScreen() {
               <Ionicons name="briefcase-outline" size={24} color={Colors.navy} style={styles.roleIcon} />
             )}
             <Text style={[styles.roleText, selectedRole === 'business' && styles.selectedRoleText]}>
-              Société
+              {t('register.roles.business')}
             </Text>
           </TouchableOpacity>
 
@@ -124,32 +126,29 @@ export default function RegisterScreen() {
               <Ionicons name="person-add-outline" size={24} color={Colors.navy} style={styles.roleIcon} />
             )}
             <Text style={[styles.roleText, selectedRole === 'jobseeker' && styles.selectedRoleText]}>
-              Recherche d'emploi
+              {t('register.roles.jobseeker')}
             </Text>
           </TouchableOpacity>
-          
-          {}
         </View>
 
-        {}
         <View style={styles.inputGroup}>
           <InputField 
-            label="Nom" 
-            placeholder="Votre nom" 
+            label={t('register.last_name_label')} 
+            placeholder={t('register.last_name_placeholder')} 
             icon={<Ionicons name="person-outline" size={20} color="#E05A29" />} 
             value={nom}
             onChangeText={setNom}
           />
           <InputField 
-            label="Prénom" 
-            placeholder="Votre prénom" 
+            label={t('register.first_name_label')} 
+            placeholder={t('register.first_name_placeholder')} 
             icon={<Ionicons name="person-outline" size={20} color="#E05A29" />} 
             value={prenom}
             onChangeText={setPrenom}
           />
           <InputField 
-            label="Email" 
-            placeholder="votre@email.com" 
+            label={t('register.email_label')} 
+            placeholder={t('register.email_placeholder')} 
             keyboardType="email-address" 
             icon={<Ionicons name="mail-outline" size={20} color="#E05A29" />} 
             value={email}
@@ -157,16 +156,16 @@ export default function RegisterScreen() {
             autoCapitalize="none"
           />
           <InputField 
-            label="Téléphone" 
-            placeholder="Votre numéro (optionnel)" 
+            label={t('register.phone_label')} 
+            placeholder={t('register.phone_placeholder')} 
             keyboardType="phone-pad" 
             icon={<Ionicons name="call-outline" size={20} color="#E05A29" />} 
             value={telephone}
             onChangeText={setTelephone}
           />
           <InputField 
-            label="Mot de passe" 
-            placeholder="*********" 
+            label={t('register.password_label')} 
+            placeholder={t('register.password_placeholder')} 
             secureTextEntry 
             icon={<Ionicons name="lock-closed-outline" size={20} color="#E05A29" />} 
             value={password}
@@ -176,22 +175,17 @@ export default function RegisterScreen() {
 
         {error && <Text style={styles.errorText}>{error}</Text>}
 
-        {}
         {loading ? (
-          <Text style={{ marginTop: 20, color: '#E05A29' }}>Inscription en cours...</Text>
+          <Text style={{ marginTop: 20, color: '#E05A29' }}>{t('common.loading')}</Text>
         ) : (
           <MagicButton 
-            title="S'inscrire" 
+            title={t('register.button')} 
             onPress={handleRegister} 
           />
         )}
 
-        {}
         <View style={styles.loginLinkContainer}>
-          <Text style={styles.alreadyAccountText}>Déjà inscrit ? </Text>
-          <TouchableOpacity onPress={() => router.push('/(auth)/login')}>
-            <Text style={styles.loginLinkText}>Se connecter</Text>
-          </TouchableOpacity>
+          <Text style={styles.alreadyAccountText}>{t('register.have_account')} </Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
