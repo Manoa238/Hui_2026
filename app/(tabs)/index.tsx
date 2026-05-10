@@ -1,0 +1,234 @@
+import React, { useState, useEffect } from 'react';
+import {
+  View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity,
+  Modal, Pressable, ActivityIndicator, Animated
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ChatFAB } from '../../components/ui/ChatFAB';
+import { useAuth } from '../../contexts/AuthContext';
+import { api } from '../../services/api';
+
+type Business = { id: number; nom: string; activiter: string; investisseur?: number };
+type Emploi = { id: number; titre: string; description: string; status: string };
+
+export default function Dashboard() {
+  const { user, logout } = useAuth();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [emplois, setEmplois] = useState<Emploi[]>([]);
+  const [loadingBiz, setLoadingBiz] = useState(true);
+  const [loadingEmp, setLoadingEmp] = useState(true);
+
+  useEffect(() => {
+    api.get('/businesses')
+      .then(r => setBusinesses(r.data.slice(0, 3)))
+      .catch(() => {})
+      .finally(() => setLoadingBiz(false));
+
+    api.get('/emplois')
+      .then(r => setEmplois(r.data.slice(0, 3)))
+      .catch(() => {})
+      .finally(() => setLoadingEmp(false));
+  }, []);
+
+  const navItems = [
+    { label: 'Tableau de bord', icon: 'home-outline', route: '/(tabs)' },
+    { label: 'Sociétés', icon: 'business-outline', route: '/business' },
+    { label: "Offres d'emploi", icon: 'briefcase-outline', route: '/emploi' },
+    { label: 'Mes Messages', icon: 'chatbubbles-outline', route: '/messages' },
+    { label: 'Mon Profil', icon: 'person-outline', route: '/profile' },
+    { label: 'Chat IA', icon: 'chatbubble-ellipses-outline', route: '/chat' },
+  ];
+
+  return (
+    <View style={styles.container}>
+      {}
+      <Modal visible={sidebarOpen} transparent animationType="none" onRequestClose={() => setSidebarOpen(false)}>
+        <Pressable style={styles.overlay} onPress={() => setSidebarOpen(false)} />
+        <View style={styles.sidebar}>
+          <SafeAreaView style={{ flex: 1 }}>
+            {}
+            <View style={styles.sidebarHeader}>
+              <View style={styles.avatarCircle}>
+                <Text style={styles.avatarText}>{user?.prenom?.[0]?.toUpperCase() || user?.nom?.[0]?.toUpperCase() || '?'}</Text>
+              </View>
+              <View style={{ marginLeft: 12 }}>
+                <Text style={styles.sidebarName}>{user?.prenom} {user?.nom}</Text>
+                <Text style={styles.sidebarEmail}>{user?.email}</Text>
+              </View>
+            </View>
+
+            <View style={styles.sidebarDivider} />
+
+            {}
+            {navItems.map((item) => (
+              <TouchableOpacity
+                key={item.route}
+                style={styles.navItem}
+                onPress={() => {
+                  setSidebarOpen(false);
+                  router.push(item.route as any);
+                }}
+              >
+                <Ionicons name={item.icon as any} size={22} color="#132436" />
+                <Text style={styles.navLabel}>{item.label}</Text>
+              </TouchableOpacity>
+            ))}
+
+            <View style={styles.sidebarDivider} />
+
+            {}
+            <TouchableOpacity style={[styles.navItem, { marginTop: 'auto' }]} onPress={logout}>
+              <Ionicons name="log-out-outline" size={22} color="#E05A29" />
+              <Text style={[styles.navLabel, { color: '#E05A29' }]}>Déconnexion</Text>
+            </TouchableOpacity>
+          </SafeAreaView>
+        </View>
+      </Modal>
+
+      {}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => setSidebarOpen(true)} style={styles.iconBtn}>
+          <Ionicons name="menu" size={28} color="#132436" />
+        </TouchableOpacity>
+        <Text style={styles.greeting}>Bonjour, {user?.prenom || user?.nom} </Text>
+        <TouchableOpacity onPress={() => router.push('/profile' as any)} style={styles.iconBtn}>
+          <Ionicons name="person-circle" size={32} color="#132436" />
+        </TouchableOpacity>
+      </View>
+
+      <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
+        {}
+        <View style={styles.aiSearch}>
+          <Text style={styles.sectionTitle}>Demande à Arenai...</Text>
+          <View style={styles.searchContainer}>
+            <TextInput
+              placeholder="Idée de business, emploi proche..."
+              style={styles.searchInput}
+              placeholderTextColor="rgba(19,36,54,0.4)"
+            />
+            <TouchableOpacity style={styles.searchButton}>
+              <Ionicons name="send" size={20} color="#FFF" />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Sociétés</Text>
+          <TouchableOpacity onPress={() => router.push('/business' as any)}>
+            <Text style={styles.seeAll}>Voir tout</Text>
+          </TouchableOpacity>
+        </View>
+
+        {loadingBiz ? (
+          <ActivityIndicator color="#E05A29" style={{ marginBottom: 20 }} />
+        ) : businesses.length === 0 ? (
+          <Text style={styles.emptyHint}>Aucune société disponible.</Text>
+        ) : (
+          businesses.map((b) => (
+            <View key={b.id} style={styles.card}>
+              <View style={styles.cardTop}>
+                <View style={styles.tagPill}>
+                  <Text style={styles.tagText}>Business</Text>
+                </View>
+                {b.investisseur != null && (
+                  <Text style={styles.investText}>{b.investisseur.toLocaleString()} Ar</Text>
+                )}
+              </View>
+              <Text style={styles.cardTitle}>{b.nom}</Text>
+              <Text style={styles.cardSub}>{b.activiter}</Text>
+            </View>
+          ))
+        )}
+
+        {/* Emploi Summary */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Offres d'Emploi</Text>
+          <TouchableOpacity onPress={() => router.push('/emploi' as any)}>
+            <Text style={styles.seeAll}>Voir tout</Text>
+          </TouchableOpacity>
+        </View>
+
+        {loadingEmp ? (
+          <ActivityIndicator color="#E05A29" style={{ marginBottom: 20 }} />
+        ) : emplois.length === 0 ? (
+          <Text style={styles.emptyHint}>Aucune offre disponible.</Text>
+        ) : (
+          emplois.map((e) => (
+            <View key={e.id} style={[styles.card, styles.emploiCard]}>
+              <View style={styles.cardTop}>
+                <View style={[styles.tagPill, { backgroundColor: '#F0EEFF' }]}>
+                  <Text style={[styles.tagText, { color: '#9C90FC' }]}>Emploi</Text>
+                </View>
+                <Text style={styles.emploiStatus}>{e.status}</Text>
+              </View>
+              <Text style={styles.cardTitle}>{e.titre}</Text>
+              <Text style={styles.cardSub} numberOfLines={2}>{e.description}</Text>
+            </View>
+          ))
+        )}
+
+        <View style={{ height: 100 }} />
+      </ScrollView>
+
+      <ChatFAB />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#F2ECEC' },
+
+  overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(19,36,54,0.4)' },
+  sidebar: {
+    position: 'absolute', left: 0, top: 0, bottom: 0, width: '75%',
+    backgroundColor: '#F2ECEC',
+    shadowColor: '#000', shadowOffset: { width: 4, height: 0 }, shadowOpacity: 0.15, shadowRadius: 20, elevation: 15,
+  },
+  sidebarHeader: { flexDirection: 'row', alignItems: 'center', padding: 24, paddingTop: 20 },
+  avatarCircle: {
+    width: 48, height: 48, borderRadius: 24, backgroundColor: '#E05A29',
+    justifyContent: 'center', alignItems: 'center',
+  },
+  avatarText: { color: '#FFF', fontSize: 20, fontWeight: '800' },
+  sidebarName: { fontSize: 16, fontWeight: '700', color: '#132436' },
+  sidebarEmail: { fontSize: 12, color: '#132436', opacity: 0.5, marginTop: 2 },
+  sidebarDivider: { height: 1, backgroundColor: 'rgba(19,36,54,0.08)', marginHorizontal: 20, marginVertical: 8 },
+  navItem: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 24, paddingVertical: 14, gap: 16 },
+  navLabel: { fontSize: 15, fontWeight: '600', color: '#132436' },
+
+  header: {
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+    paddingHorizontal: 20, paddingTop: 55, paddingBottom: 15,
+    backgroundColor: '#F2ECEC',
+  },
+  iconBtn: { padding: 4 },
+  greeting: { fontSize: 17, fontWeight: '700', color: '#132436', flex: 1, textAlign: 'center' },
+
+  scroll: { paddingHorizontal: 20, paddingTop: 10 },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, marginTop: 8 },
+  sectionTitle: { fontSize: 18, fontWeight: '700', color: '#132436' },
+  seeAll: { fontSize: 13, fontWeight: '600', color: '#E05A29' },
+  emptyHint: { color: '#132436', opacity: 0.4, marginBottom: 20, fontSize: 13 },
+
+  aiSearch: { backgroundColor: '#fff', padding: 20, borderRadius: 20, marginBottom: 24, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 10, elevation: 2 },
+  searchContainer: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
+  searchInput: { flex: 1, backgroundColor: '#F2ECEC', padding: 14, borderRadius: 14, marginRight: 10, color: '#132436', fontSize: 14 },
+  searchButton: { backgroundColor: '#E05A29', padding: 14, borderRadius: 14 },
+
+  card: {
+    backgroundColor: '#fff', padding: 18, borderRadius: 20, marginBottom: 14,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 10, elevation: 2,
+  },
+  emploiCard: {},
+  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+  tagPill: { backgroundColor: '#FFF0E8', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
+  tagText: { color: '#E05A29', fontWeight: '700', fontSize: 11 },
+  investText: { color: '#9C90FC', fontWeight: '700', fontSize: 12 },
+  emploiStatus: { color: '#132436', opacity: 0.5, fontSize: 11, fontWeight: '600' },
+  cardTitle: { fontSize: 15, fontWeight: '700', color: '#132436', marginBottom: 4 },
+  cardSub: { fontSize: 13, color: '#132436', opacity: 0.55, lineHeight: 18 },
+});
