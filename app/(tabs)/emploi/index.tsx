@@ -109,7 +109,7 @@ export default function EmploiScreen() {
         {user?.role === 'RECRUITER' ? (
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <TouchableOpacity onPress={() => router.push('/emploi/manage' as any)} style={styles.addBtn}>
-              <Ionicons name="list-circle" size={28} color="#132436" opacity={0.7} />
+              <Ionicons name="list-circle" size={28} color="rgba(19, 36, 54, 0.7)" />
             </TouchableOpacity>
             <TouchableOpacity onPress={() => router.push('/emploi/create' as any)} style={styles.addBtn}>
               <Ionicons name="add-circle" size={28} color="#E05A29" />

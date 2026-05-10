@@ -70,7 +70,7 @@ export default function NewMessageScreen() {
         <Text style={styles.userName}>{item.prenom} {item.nom}</Text>
         <Text style={styles.userStatus}>{item.status}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={20} color="#132436" opacity={0.3} />
+      <Ionicons name="chevron-forward" size={20} color="rgba(19, 36, 54, 0.3)" />
     </TouchableOpacity>
   );
 

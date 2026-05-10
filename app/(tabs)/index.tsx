@@ -10,6 +10,8 @@ import { ChatFAB } from '../../components/ui/ChatFAB';
 import { useAuth } from '../../contexts/AuthContext';
 import { api } from '../../services/api';
 import { useTranslation } from 'react-i18next';
+import { fetchDashboardAIResponse } from '../../services/aiService';
+import * as Haptics from 'expo-haptics';
 
 type Business = { id: number; nom: string; activiter: string; investisseur?: number };
 type Emploi = { id: number; titre: string; description: string; status: string };
@@ -22,6 +24,35 @@ export default function Dashboard() {
   const [emplois, setEmplois] = useState<Emploi[]>([]);
   const [loadingBiz, setLoadingBiz] = useState(true);
   const [loadingEmp, setLoadingEmp] = useState(true);
+
+  // AI Search states
+  const [aiQuery, setAiQuery] = useState('');
+  const [aiResult, setAiResult] = useState('');
+  const [loadingAI, setLoadingAI] = useState(false);
+  const [activeCat, setActiveCat] = useState('business_idea');
+
+  const categories = [
+    { id: 'business_idea', label: 'Business', icon: 'bulb-outline' },
+    { id: 'job_tips', label: 'Emploi', icon: 'briefcase-outline' },
+    { id: 'general', label: 'Conseils', icon: 'sparkles-outline' },
+  ];
+
+  const handleAISearch = async (queryOverride?: string) => {
+    const query = queryOverride || aiQuery;
+    if (!query.trim()) return;
+    
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setLoadingAI(true);
+    setAiResult('');
+    try {
+      const res = await fetchDashboardAIResponse(query, activeCat);
+      setAiResult(res);
+    } catch (err) {
+      setAiResult("Désolé, je ne peux pas répondre pour le moment.");
+    } finally {
+      setLoadingAI(false);
+    }
+  };
 
   useEffect(() => {
     api.get('/businesses')
@@ -105,16 +136,58 @@ export default function Dashboard() {
         {}
         <View style={styles.aiSearch}>
           <Text style={styles.sectionTitle}>{t('dashboard.ask_ai')}</Text>
+          
+          <View style={styles.catChips}>
+            {categories.map(cat => (
+              <TouchableOpacity 
+                key={cat.id} 
+                style={[styles.chip, activeCat === cat.id && styles.activeChip]}
+                onPress={() => setActiveCat(cat.id)}
+              >
+                <Ionicons name={cat.icon as any} size={14} color={activeCat === cat.id ? '#FFF' : '#132436'} />
+                <Text style={[styles.chipText, activeCat === cat.id && styles.activeChipText]}>{cat.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
           <View style={styles.searchContainer}>
             <TextInput
               placeholder={t('dashboard.search_placeholder')}
               style={styles.searchInput}
               placeholderTextColor="rgba(19,36,54,0.4)"
+              value={aiQuery}
+              onChangeText={setAiQuery}
+              onSubmitEditing={() => handleAISearch()}
             />
-            <TouchableOpacity style={styles.searchButton}>
-              <Ionicons name="send" size={20} color="#FFF" />
+            <TouchableOpacity 
+              style={[styles.searchButton, loadingAI && { opacity: 0.7 }]} 
+              onPress={() => handleAISearch()}
+              disabled={loadingAI}
+            >
+              {loadingAI ? (
+                <ActivityIndicator color="#FFF" size="small" />
+              ) : (
+                <Ionicons name="send" size={20} color="#FFF" />
+              )}
             </TouchableOpacity>
           </View>
+          
+          {aiResult ? (
+            <Animated.View style={styles.aiResultContainer}>
+              <View style={styles.aiResultHeader}>
+                <View style={styles.aiAvatar}>
+                   <Ionicons name="sparkles" size={12} color="#FFF" />
+                </View>
+                <Text style={styles.aiResultTitle}>Arenai Assistant</Text>
+              </View>
+              <Text style={styles.aiResultText}>{aiResult}</Text>
+              <View style={styles.aiResultFooter}>
+                <TouchableOpacity onPress={() => setAiResult('')} style={styles.aiResultClose}>
+                  <Text style={styles.aiResultCloseText}>Masquer</Text>
+                </TouchableOpacity>
+              </View>
+            </Animated.View>
+          ) : null}
         </View>
 
         {}
@@ -216,10 +289,63 @@ const styles = StyleSheet.create({
   seeAll: { fontSize: 13, fontWeight: '600', color: '#E05A29' },
   emptyHint: { color: '#132436', opacity: 0.4, marginBottom: 20, fontSize: 13 },
 
-  aiSearch: { backgroundColor: '#fff', padding: 20, borderRadius: 20, marginBottom: 24, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 10, elevation: 2 },
+  aiSearch: { backgroundColor: '#fff', padding: 20, borderRadius: 24, marginBottom: 24, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.05, shadowRadius: 15, elevation: 3 },
+  catChips: { flexDirection: 'row', gap: 8, marginTop: 12, marginBottom: 4 },
+  chip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, backgroundColor: '#F2ECEC', gap: 6 },
+  activeChip: { backgroundColor: '#132436' },
+  chipText: { fontSize: 11, fontWeight: '700', color: '#132436' },
+  activeChipText: { color: '#FFF' },
   searchContainer: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
-  searchInput: { flex: 1, backgroundColor: '#F2ECEC', padding: 14, borderRadius: 14, marginRight: 10, color: '#132436', fontSize: 14 },
-  searchButton: { backgroundColor: '#E05A29', padding: 14, borderRadius: 14 },
+  searchInput: { flex: 1, backgroundColor: '#F2ECEC', padding: 14, borderRadius: 16, marginRight: 10, color: '#132436', fontSize: 14, fontWeight: '500' },
+  searchButton: { backgroundColor: '#E05A29', padding: 14, borderRadius: 16, minWidth: 48, justifyContent: 'center', alignItems: 'center' },
+
+  aiResultContainer: {
+    marginTop: 20,
+    padding: 18,
+    backgroundColor: '#F9FAFB',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(224, 90, 41, 0.1)',
+  },
+  aiResultHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+    gap: 10,
+  },
+  aiAvatar: {
+    width: 24, height: 24, borderRadius: 12, backgroundColor: '#E05A29', justifyContent: 'center', alignItems: 'center'
+  },
+  aiResultTitle: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#132436',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  aiResultText: {
+    fontSize: 14,
+    color: '#132436',
+    lineHeight: 22,
+    opacity: 0.9,
+  },
+  aiResultFooter: {
+    marginTop: 14,
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(19, 36, 54, 0.05)',
+    paddingTop: 10,
+  },
+  aiResultClose: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  aiResultCloseText: {
+    fontSize: 12,
+    color: '#E05A29',
+    fontWeight: '700',
+  },
 
   card: {
     backgroundColor: '#fff', padding: 18, borderRadius: 20, marginBottom: 14,
